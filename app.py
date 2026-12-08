@@ -5,7 +5,7 @@ import os
 import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
-
+import gdown
 st.set_page_config(page_title="Dashboard Valuador Inmobiliario CDMX", layout="wide")
 
 st.title('🏠 Dashboard Valuador Inteligente de Vivienda CDMX')
@@ -13,17 +13,21 @@ st.write('Estimación de precios y proyección de plusvalía utilizando Machine 
 
 @st.cache_resource
 def load_model():
-    # Intentar cargar desde Drive primero, luego local
+    # Intentar cargar desde Drive primero, luego local, y si no, descargar con gdown
     drive_path = '/content/drive/MyDrive/PROYECTO_FINAL_FAD_PI/modelo_vivienda.pkl'
     local_path = 'modelo_vivienda.pkl'
-    
+    file_id = '1kjqCFgpUeVnIgdaXSpXQVWQNaihMYj7g'
+
     if os.path.exists(drive_path):
         return joblib.load(drive_path)
     elif os.path.exists(local_path):
         return joblib.load(local_path)
     else:
+        with st.spinner("Descargando modelo entrenado (83 MB)..."):
+            gdown.download(id=file_id, output=local_path, quiet=False)
+        if os.path.exists(local_path):
+            return joblib.load(local_path)
         return None
-
 model = load_model()
 if model is None:
     st.error("No se encontró el archivo modelo_vivienda.pkl.")
